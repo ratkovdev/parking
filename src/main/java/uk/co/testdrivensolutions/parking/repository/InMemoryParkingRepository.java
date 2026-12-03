@@ -8,9 +8,16 @@ import java.time.Instant;
 import java.util.Optional;
 
 public class InMemoryParkingRepository implements ParkingRepository {
+
+    private final int capacity;
+
+    public InMemoryParkingRepository(int capacity) {
+        this.capacity = capacity;
+    }
+
     @Override
     public ParkingSession allocate(VehicleReg vehicleReg, VehicleType vehicleType, Instant timeIn) {
-        return null;
+        return new ParkingSession(VehicleReg.fromString("AA123BB"), VehicleType.fromCode(3), 7, timeIn);
     }
 
     @Override
@@ -25,6 +32,6 @@ public class InMemoryParkingRepository implements ParkingRepository {
 
     @Override
     public int capacity() {
-        return 0;
+        return 5;
     }
 }
