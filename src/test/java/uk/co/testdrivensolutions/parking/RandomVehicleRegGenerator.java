@@ -8,7 +8,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-public class RandomVehicleReg {
+public class RandomVehicleRegGenerator {
     private static final String LETTERS = "ABCDEFGHJKLMNOPRSTUVWXY";
     private static final String DIGITS = "0123456789";
 

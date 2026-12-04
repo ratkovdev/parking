@@ -11,7 +11,6 @@ import uk.co.testdrivensolutions.parking.model.VehicleType;
 import uk.co.testdrivensolutions.parking.repository.InMemoryParkingRepository;
 import uk.co.testdrivensolutions.parking.service.ParkingService;
 import uk.co.testdrivensolutions.parking.service.ParkingServiceImpl;
-import uk.co.testdrivensolutions.parking.service.PricingPolicy;
 import uk.co.testdrivensolutions.parking.service.PricingPolicyImpl;
 
 import java.time.Clock;
@@ -63,7 +62,7 @@ public class ParkingServiceImplTest {
 
     @Test
     void parkRejectsVehicleWhenNoSpaceAvailable() {
-        var regs = RandomVehicleReg.distinct(CAPACITY + 1);
+        var regs = RandomVehicleRegGenerator.distinct(CAPACITY + 1);
         for (int i = 0; i < CAPACITY; i++) {
             parkingService.park(regs.get(i), VehicleType.SMALL);
         }
