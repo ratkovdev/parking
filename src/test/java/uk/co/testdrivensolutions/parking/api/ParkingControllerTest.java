@@ -72,6 +72,23 @@ public class ParkingControllerTest {
                         """);
     }
 
+    @Test
+    void returnsProblemDetailForEveryRejectedRequest() {
+        assertThat(park("AA-12", 7)).hasStatus(HttpStatus.BAD_REQUEST)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson().isStrictlyEqualTo("""
+                        {
+                          "title": "Invalid request",
+                          "status": 400,
+                          "detail": "Request validation failed",
+                          "errors": {
+                            "vehicleReg": "must be two letters, then two digits, then 3 letters, without spaces",
+                            "vehicleType": "must be less than or equal to 3"
+                          }
+                        }
+                        """);
+    }
+
     private MvcTestResult status() {
         return mvc.get().uri("/parking").exchange();
     }
