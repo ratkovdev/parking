@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import uk.co.testdrivensolutions.parking.api.validation.VehicleRegistrationValidation;
 
+
 public record ParkRequest(
         @Schema(description = "Reg number of the parked vehicle", example = "AA12BBB")
         @VehicleRegistrationValidation
