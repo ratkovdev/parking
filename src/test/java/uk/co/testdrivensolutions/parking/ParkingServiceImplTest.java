@@ -3,6 +3,7 @@ package uk.co.testdrivensolutions.parking;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.co.testdrivensolutions.parking.exception.ParkingFullException;
+import uk.co.testdrivensolutions.parking.exception.VehicleAlreadyParkedException;
 import uk.co.testdrivensolutions.parking.model.ParkingSession;
 import uk.co.testdrivensolutions.parking.model.ParkingStatus;
 import uk.co.testdrivensolutions.parking.model.VehicleReg;
@@ -10,6 +11,8 @@ import uk.co.testdrivensolutions.parking.model.VehicleType;
 import uk.co.testdrivensolutions.parking.repository.InMemoryParkingRepository;
 import uk.co.testdrivensolutions.parking.service.ParkingService;
 import uk.co.testdrivensolutions.parking.service.ParkingServiceImpl;
+import uk.co.testdrivensolutions.parking.service.PricingPolicy;
+import uk.co.testdrivensolutions.parking.service.PricingPolicyImpl;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -27,7 +30,7 @@ public class ParkingServiceImplTest {
     @BeforeEach
     void setUp() {
         var clock = Clock.fixed(NOW, ZoneOffset.UTC);
-        parkingService = new ParkingServiceImpl(new InMemoryParkingRepository(CAPACITY), clock);
+        parkingService = new ParkingServiceImpl(new InMemoryParkingRepository(CAPACITY), clock, new PricingPolicyImpl());
     }
 
     @Test
@@ -70,4 +73,11 @@ public class ParkingServiceImplTest {
         assertThat(parkingService.status()).isEqualTo(new ParkingStatus(0, CAPACITY));
     }
 
+    @Test
+    void parkRejectsVehicleAlreadyParkedEvenWithDifferentFormatting() {
+        parkingService.park(VehicleReg.fromString("AB11CDE"), VehicleType.SMALL);
+        assertThatThrownBy(() -> parkingService.park(VehicleReg.fromString("AB11CDE"), VehicleType.LARGE))
+                .isInstanceOf(VehicleAlreadyParkedException.class).hasMessageContaining("AB11CDE");
+
+    }
 }

@@ -2,10 +2,12 @@ package uk.co.testdrivensolutions.parking.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import uk.co.testdrivensolutions.parking.exception.VehicleNotParkedException;
 import uk.co.testdrivensolutions.parking.model.*;
 import uk.co.testdrivensolutions.parking.repository.ParkingRepository;
 
 import java.time.Clock;
+import java.time.Duration;
 
 public class ParkingServiceImpl implements ParkingService {
 
@@ -13,10 +15,12 @@ public class ParkingServiceImpl implements ParkingService {
 
     private final ParkingRepository parkingRepository;
     private final Clock clock;
+    private final PricingPolicy pricingPolicy;
 
-    public ParkingServiceImpl(ParkingRepository parkingRepository, Clock clock) {
+    public ParkingServiceImpl(ParkingRepository parkingRepository, Clock clock, PricingPolicy pricingPolicy) {
         this.parkingRepository = parkingRepository;
         this.clock = clock;
+        this.pricingPolicy = pricingPolicy;
     }
 
     @Override
@@ -30,7 +34,15 @@ public class ParkingServiceImpl implements ParkingService {
 
     @Override
     public Bill bill(VehicleReg vehicleReg) {
-        return null;
+        log.debug("Bill requested: reg={}", vehicleReg);
+        var session = parkingRepository.release(vehicleReg)
+                .orElseThrow(() -> new VehicleNotParkedException(vehicleReg));
+        var timeOut = clock.instant();
+        var duration = Duration.between(session.timeIn(), timeOut);
+        var charge = pricingPolicy.charge(session.vehicleType(), duration);
+        log.info("Vehicle billed: reg={}, space={}, duration={}, charge={}",
+                session.vehicleReg(), session.spaceNumber(), duration, charge);
+        return Bill.convert(session, charge, timeOut);
     }
 
     @Override
@@ -39,4 +51,5 @@ public class ParkingServiceImpl implements ParkingService {
         var occupied = parkingRepository.occupiedCount();
         return new ParkingStatus(capacity - occupied, occupied);
     }
+
 }

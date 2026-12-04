@@ -8,4 +8,7 @@ public record Bill(
         BigDecimal charge,
         Instant timeIn,
         Instant timeOut) {
+    public static Bill convert(ParkingSession session, BigDecimal charge, Instant timeOut) {
+        return new Bill(session.vehicleReg(), charge, session.timeIn(), timeOut);
+    }
 }
