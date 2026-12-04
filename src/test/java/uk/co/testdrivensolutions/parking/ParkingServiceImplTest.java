@@ -2,6 +2,7 @@ package uk.co.testdrivensolutions.parking;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.co.testdrivensolutions.parking.exception.ParkingFullException;
 import uk.co.testdrivensolutions.parking.model.ParkingSession;
 import uk.co.testdrivensolutions.parking.model.ParkingStatus;
 import uk.co.testdrivensolutions.parking.model.VehicleReg;
@@ -15,6 +16,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 public class ParkingServiceImplTest {
     private ParkingService parkingService;
@@ -42,9 +44,30 @@ public class ParkingServiceImplTest {
 
     @Test
     void parkReturnsSessionWithSecondSpaceAndCurrentTime() {
-        var session1 = parkingService.park(VehicleReg.fromString("AB11CDE"), VehicleType.SMALL);
+        parkingService.park(VehicleReg.fromString("AB11CDE"), VehicleType.SMALL);
         var session2 = parkingService.park(VehicleReg.fromString("AB22CDE"), VehicleType.LARGE);
         assertThat(session2).isEqualTo(
                 new ParkingSession(VehicleReg.fromString("AB22CDE"), VehicleType.LARGE, 2, NOW));
     }
+
+    @Test
+    void parkingStatus() {
+        parkingService.park(VehicleReg.fromString("AB11CDE"), VehicleType.SMALL);
+        assertThat(parkingService.status()).isEqualTo(new ParkingStatus(CAPACITY - 1, 1));
+        parkingService.park(VehicleReg.fromString("AB22CDE"), VehicleType.LARGE);
+        assertThat(parkingService.status()).isEqualTo(new ParkingStatus(CAPACITY - 2, 2));
+    }
+
+    @Test
+    void parkRejectsVehicleWhenNoSpaceAvailable() {
+        var regs = RandomVehicleReg.distinct(CAPACITY + 1);
+        for (int i = 0; i < CAPACITY; i++) {
+            parkingService.park(regs.get(i), VehicleType.SMALL);
+        }
+        var newcomer = regs.get(CAPACITY);
+        assertThatThrownBy(() -> parkingService.park(newcomer, VehicleType.SMALL))
+                .isInstanceOf(ParkingFullException.class);
+        assertThat(parkingService.status()).isEqualTo(new ParkingStatus(0, CAPACITY));
+    }
+
 }
