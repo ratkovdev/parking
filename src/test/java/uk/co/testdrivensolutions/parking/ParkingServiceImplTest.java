@@ -2,7 +2,10 @@ package uk.co.testdrivensolutions.parking;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.co.testdrivensolutions.parking.model.ParkingSession;
 import uk.co.testdrivensolutions.parking.model.ParkingStatus;
+import uk.co.testdrivensolutions.parking.model.VehicleReg;
+import uk.co.testdrivensolutions.parking.model.VehicleType;
 import uk.co.testdrivensolutions.parking.repository.InMemoryParkingRepository;
 import uk.co.testdrivensolutions.parking.service.ParkingService;
 import uk.co.testdrivensolutions.parking.service.ParkingServiceImpl;
@@ -17,7 +20,7 @@ public class ParkingServiceImplTest {
     private ParkingService parkingService;
 
     private static final int CAPACITY = 5;
-    private static final Instant NOW = Instant.now();
+    private static final Instant NOW = Instant.parse("2026-12-03T10:00:00Z");
 
     @BeforeEach
     void setUp() {
@@ -28,5 +31,20 @@ public class ParkingServiceImplTest {
     @Test
     void statusOfEmptyCarParkHasAllSpacesAvailable() {
         assertThat(parkingService.status()).isEqualTo(new ParkingStatus(CAPACITY, 0));
+    }
+
+    @Test
+    void parkReturnsSessionWithFirstSpaceAndCurrentTime() {
+        var session = parkingService.park(VehicleReg.fromString("AB12CDE"), VehicleType.SMALL);
+        assertThat(session).isEqualTo(
+                new ParkingSession(VehicleReg.fromString("AB12CDE"), VehicleType.SMALL, 1, NOW));
+    }
+
+    @Test
+    void parkReturnsSessionWithSecondSpaceAndCurrentTime() {
+        var session1 = parkingService.park(VehicleReg.fromString("AB11CDE"), VehicleType.SMALL);
+        var session2 = parkingService.park(VehicleReg.fromString("AB22CDE"), VehicleType.LARGE);
+        assertThat(session2).isEqualTo(
+                new ParkingSession(VehicleReg.fromString("AB22CDE"), VehicleType.LARGE, 2, NOW));
     }
 }
