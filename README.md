@@ -30,6 +30,16 @@
 - The app starts on http://localhost:8080.
 - Swagger UI on http://localhost:8080/swagger-ui.html.
 
+## Main challenges
+
+- Time. The charge depends on elapsed time, which brings two problems:
+    - Daylight saving. Times are stored as Instant (UTC), so a stay is always billed for the real time that passed.
+    - Testability. An injected Clock (ClockHelper.java) lets tests control time.
+- Identifying a car. The registration is the only key.
+- Each park or bill changes both the map of parked cars and the set of occupied spaces. That's simple with one request
+  at a time, but under concurrent requests the three operations (check, allocate, save) must happen as one.
+- It was hard to "Keeping it small."
+
 ## Technical stack
 
 - Java 25, Spring Boot 4.2, Maven. No JPA.
