@@ -2,6 +2,7 @@ package uk.co.testdrivensolutions.parking.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 import uk.co.testdrivensolutions.parking.exception.VehicleNotParkedException;
 import uk.co.testdrivensolutions.parking.model.*;
 import uk.co.testdrivensolutions.parking.repository.ParkingRepository;
@@ -9,6 +10,7 @@ import uk.co.testdrivensolutions.parking.repository.ParkingRepository;
 import java.time.Clock;
 import java.time.Duration;
 
+@Service
 public class ParkingServiceImpl implements ParkingService {
 
     private static final Logger log = LoggerFactory.getLogger(ParkingServiceImpl.class);
