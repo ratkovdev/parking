@@ -2,7 +2,7 @@
 
 ## The implementation details
 
-- The current implementation assumes one request at a time.
+- The app can run single-threaded or thread-safe for concurrent clients
 - InMemoryParkingRepository uses a plain HashMap (parking session tracker) and BitSet (parking spaces pool) without
   locking.
 - Storage sits behind the ParkingRepository interface, so the implementation can be swapped without touching the
@@ -38,7 +38,22 @@
 - Identifying a car. The registration is the only key.
 - Each park or bill changes both the map of parked cars and the set of occupied spaces. That's simple with one request
   at a time, but under concurrent requests the three operations (check, allocate, save) must happen as one.
-- It was hard to "Keeping it small."
+- It was hard to "Keeping it small." and within the 2 hour timeframe
+
+## Concurrency
+
+- Each park or bill changes both the map of parked cars and the set of occupied spaces. Under concurrent requests the
+  three operations (check, allocate, save) must happen as one.
+- I've made my repo methods `synchronized`. My  `SynchronizedParkingRepository` wraps `InMemoryParkingRepository` so I
+  can easelly switch between the implementations using `parking.thread-safe` property.
+- It was easy to make it thread-safe but not easy to test because I'm not so experienced with concurrency. I considered
+  several options like:
+    - https://www.baeldung.com/java-testing-multithreaded
+    - https://stackoverflow.com/questions/1609126/how-can-i-effectively-test-unit-integration-concurrent-code-in-java
+    - https://www.baeldung.com/java-countdown-latch
+- So I decided to go with the CountDownLatch implementation because this gives far more collisions than submitting
+  tasks
+  one by one (Runnable approach). I added `SynchronizedParkingRepositoryTest` almost written by Claude.
 
 ## Technical stack
 

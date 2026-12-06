@@ -8,5 +8,6 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "parking")
 public record ParkingProperties(
-        @DefaultValue("100") @Min(1) int capacity) {
+        @DefaultValue("100") @Min(1) int capacity,
+        @DefaultValue("true") boolean threadSafe) {
 }
